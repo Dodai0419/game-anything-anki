@@ -8,7 +8,7 @@
 
 Works with **Claude Code** and **Codex**.
 
-![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg) ![Status: prototype](https://img.shields.io/badge/status-prototype-orange.svg) ![Python 3, stdlib only](https://img.shields.io/badge/python-3%2C%20stdlib%20only-111.svg)
+[![CI](https://github.com/Dodai0419/game-anything-anki/actions/workflows/ci.yml/badge.svg)](https://github.com/Dodai0419/game-anything-anki/actions/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg) ![Status: prototype](https://img.shields.io/badge/status-prototype-orange.svg) ![Python 3, stdlib only](https://img.shields.io/badge/python-3%2C%20stdlib%20only-111.svg)
 
 ![A rule from Big-O Warehouse's knowledge.json next to the Anki card made from it](docs/before-after.png)
 
