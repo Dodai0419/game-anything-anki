@@ -1,0 +1,843 @@
+[
+ {
+  "id": "bridge",
+  "title": "Truss Me!",
+  "goal": "Before sending a load across, decide which members of a truss are pulled and which are pushed, brace every panel into triangles, and give each member a material that carries its force: cables only where pulled, stiff struts where pushed, short or steel where a long strut would buckle.",
+  "rules": [
+   {
+    "id": "K1",
+    "kind": "skill",
+    "misconception": "Strong members make a strong bridge, so a frame of thick squares is fine without diagonals.",
+    "statement": "A truss stands only if it is built of triangles. A square panel without a diagonal folds into a parallelogram under load. For a simple plane truss with j joints, m members and r support reactions, 2j = m + r.",
+    "source": "Baker & Haynes, Engineering Statics: Open and Interactive, §6.3 Trusses (simple trusses are made of triangles; 2j = m + r) and §5.6 Stability and Determinacy. https://engineeringstatics.org/Chapter_06-trusses.html ; https://engineeringstatics.org/Chapter_05-stability-and-determinacy.html"
+   },
+   {
+    "id": "K2",
+    "kind": "fact",
+    "misconception": "Every member of a bridge just 'holds weight' the same way, pushing up.",
+    "statement": "Every joint of a truss is in equilibrium: the member forces and loads at a pin sum to zero in x and y. Each member is a two-force body, either pulled (tension) or pushed (compression) along its length.",
+    "boundaryNote": "Plane pin-jointed truss, loads only at joints, linear elastic small displacements. The game solves joint equilibrium with the direct stiffness method; for statically determinate trusses this gives exactly the method-of-joints forces. Member self-weight is folded into a fixed deck load of 4 kN per deck joint.",
+    "source": "Baker & Haynes, Engineering Statics: Open and Interactive, §6.4 Method of Joints and §3.3.3 Two-force Bodies. https://engineeringstatics.org/method-of-joints.html ; https://engineeringstatics.org/CH03-1d-particles.html"
+   },
+   {
+    "id": "K3",
+    "kind": "skill",
+    "misconception": "A cable is a cheap, strong member that can go anywhere.",
+    "statement": "A cable or rope carries tension only. Pushed, it goes slack and stops carrying load, so a cable can replace a member only where that member is pulled.",
+    "source": "Baker & Haynes, Engineering Statics: Open and Interactive, §3.3.3 Two-force Bodies (ropes and cables are in tension; 'tug of war' involves pulling, not pushing). https://engineeringstatics.org/CH03-1d-particles.html"
+   },
+   {
+    "id": "K4",
+    "kind": "skill",
+    "misconception": "A strut that is strong in a short piece is just as strong when it is long.",
+    "statement": "A slender strut fails by buckling at the Euler load P_cr = π²EI/L², well before the material crushes. Doubling the length cuts the buckling load to a quarter.",
+    "boundaryNote": "Pin-ended struts (effective length = member length). The simulation calibrates EI so timber struts longer than about 4.1 m buckle before crushing at 70 kN. Steel struts crush at 170 kN at every playable length.",
+    "source": "Lord, Richardson, Davison & Dillard, Strength of Materials (Engineering LibreTexts), Ch. 15 Columns, §15.1 Euler's Formula for Buckling, Eq. 15.1. https://eng.libretexts.org/Bookshelves/Mechanical_Engineering/Strength_of_Materials/15%3A_Columns"
+   },
+   {
+    "id": "K5",
+    "kind": "skill",
+    "misconception": "If the bridge holds the truck at the middle, it holds the truck everywhere.",
+    "statement": "A member fails when its force exceeds its capacity: tension capacity when pulled, crushing or buckling capacity when pushed. The truss is only as strong as its most loaded member at the worst truck position.",
+    "boundaryNote": "The simulation uses capacities of 70 kN for timber, 170 kN for steel and 140 kN in cable tension. No safety factors are imposed on the player; the reference design keeps a 15% reserve. The truck is checked every 1 m.",
+    "source": "Baker & Haynes, Engineering Statics: Open and Interactive, §6.4 Method of Joints (member forces) with §6.3 Trusses on buckling of slender compression members. https://engineeringstatics.org/method-of-joints.html ; https://engineeringstatics.org/Chapter_06-trusses.html"
+   },
+   {
+    "id": "K6",
+    "kind": "skill",
+    "misconception": "Top chords are always pushed and bottom chords always pulled, so the bottom chord can be cable everywhere.",
+    "statement": "Over an interior pier of a continuous truss the bending reverses (hogging): the top chord there is pulled and the bottom chord pushed, the opposite of mid-span.",
+    "boundaryNote": "The long-ravine truss is continuous over one pier and statically indeterminate to the first degree; forces come from the same stiffness solve with the given member stiffnesses (EA).",
+    "source": "Udoeyo, Structural Analysis (Engineering LibreTexts), §1.4 Internal Forces in Beams and Frames, sign convention for sagging and hogging moments; force directions from joint equilibrium (K2). https://eng.libretexts.org/Bookshelves/Civil_Engineering/Structural_Analysis_(Udoeyo)/01%3A_Chapters/1.04%3A_Internal_Forces_in_Beams_and_Frames"
+   }
+  ]
+ },
+ {
+  "id": "circuits",
+  "title": "Light the Town",
+  "goal": "Plan a small 120 V town grid: predict each line's current from resistance, choose series or parallel wiring, and keep every fuse no larger than its wire allows.",
+  "rules": [
+   {
+    "id": "K1",
+    "kind": "skill",
+    "misconception": "A line can take one more shop if it is lit now, ignoring that each new branch adds its own V / R and that appliances switch on later.",
+    "statement": "A load on a fixed voltage draws I = V / R, and the current in a line is the sum of the currents of the branches on it, so a line holds only as many loads as its fuse rating allows.",
+    "objective": "Place every shop where its peak current still fits under the line's fuse.",
+    "boundaryNote": "Ideal 120 V source, purely resistive loads with fixed resistance, no wire resistance or voltage drop, fuses that open the instant current exceeds the rating (no time-current curve). Appliances add a parallel branch during a stated window.",
+    "source": "https://openstax.org/books/university-physics-volume-2/pages/9-4-ohms-law",
+    "sourceTitle": "OpenStax University Physics Volume 2, 9.4 Ohm's Law; 10.3 Kirchhoff's Rules (junction rule)"
+   },
+   {
+    "id": "K2",
+    "kind": "skill",
+    "misconception": "Series and parallel are just two ways to hang the same thing: chaining a shop onto a neighbour is as good as giving it its own branch, and lamp strings can be hung straight across the line.",
+    "statement": "Parallel branches each get the full supply voltage; loads chained in series share it, so a shop wired in series with another runs dim, while a lamp string rated for a fraction of the voltage must be wired in series.",
+    "objective": "Give each shop its own parallel branch and chain lamp strings whose ratings add up to 120 V.",
+    "boundaryNote": "Lamps are fixed resistors. A lamp in a string is lit within 90-110% of its rated voltage, burns out above 125%, and is dim otherwise; a shop is lit at >= 90% of 120 V. Real lamp resistance rises with temperature; that is left out.",
+    "source": "https://openstax.org/books/university-physics-volume-2/pages/10-2-resistors-in-series-and-parallel",
+    "sourceTitle": "OpenStax University Physics Volume 2, 10.2 Resistors in Series and Parallel; 10.3 Kirchhoff's Rules (loop rule)"
+   },
+   {
+    "id": "K3",
+    "kind": "skill",
+    "misconception": "When a fuse keeps blowing, put in a bigger fuse.",
+    "statement": "A fuse protects the wire, so its rating may not exceed what the wire can carry: 14 AWG copper at most 15 A, 12 AWG at most 20 A, 10 AWG at most 30 A.",
+    "objective": "Upgrade only the fuse whose wire can carry it, and move load instead of oversizing a fuse.",
+    "boundaryNote": "Uses the small-conductor limits of NEC 240.4(D) for copper only, with no ambient, bundling or termination corrections and none of the 240.4(E)/(G) exceptions. Overloaded wire under an oversized fuse is modelled as an immediate fire that ends the night.",
+    "source": "https://openstax.org/books/university-physics-volume-2/pages/10-6-household-wiring-and-electrical-safety",
+    "sourceTitle": "OpenStax University Physics Volume 2, 10.6 Household Wiring and Electrical Safety; NFPA 70 (National Electrical Code) 240.4(D) Small Conductors"
+   },
+   {
+    "id": "K4",
+    "kind": "fact",
+    "statement": "All three lines meet at the main breaker, so the town's total current is the sum of the line currents and must stay under the main rating.",
+    "boundaryNote": "One main breaker with an instantaneous trip; no diversity or demand factors.",
+    "source": "https://openstax.org/books/university-physics-volume-2/pages/10-3-kirchhoffs-rules",
+    "sourceTitle": "OpenStax University Physics Volume 2, 10.3 Kirchhoff's Rules (junction rule)"
+   }
+  ]
+ },
+ {
+  "id": "ecology",
+  "title": "Ten Winters",
+  "goal": "Manage a wolf–deer–meadow reserve by reading the lagged predator–prey cycle, the 10% transfer between trophic levels and the meadow's carrying capacity before each cull, release or hay drop.",
+  "rules": [
+   {
+    "id": "K1",
+    "kind": "skill",
+    "misconception": "Wolves are the herd's enemy, so fewer wolves always means more and healthier deer.",
+    "statement": "Predators and prey are coupled: wolves eat deer in proportion to how often they meet, wolves breed from what they eat, so the pack rises and falls a season behind the herd. Removing wolves while they are already few relative to the herd lets the herd overshoot the meadow and crash.",
+    "boundaryNote": "Discrete half-year steps with a type II (saturating) kill rate, age losses and a hunger term, not the continuous Lotka–Volterra equations. Snow raises the kill rate by 15% per depth level as a stylised winter effect. Real Yellowstone outcomes also involve elk behaviour, cougars, bears and hunting, which are left out.",
+    "source": "OpenStax Biology 2e (2018), section 45.6 Community Ecology, predator–prey cycles (lynx and snowshoe hare, predator peaks lag prey by one to two years): https://openstax.org/books/biology-2e/pages/45-6-community-ecology ; Ripple, W.J. & Beschta, R.L. (2012) Trophic cascades in Yellowstone: The first 15 years after wolf reintroduction. Biological Conservation 145:205–213, doi:10.1016/j.biocon.2011.11.005"
+   },
+   {
+    "id": "K2",
+    "kind": "skill",
+    "misconception": "More wolves make a wilder, healthier reserve, so every offered wolf pair should be released.",
+    "statement": "Only about 10% of the energy eaten at one trophic level becomes body mass at the next, so a herd can support roughly one wolf for every ten deer. Releasing wolves beyond that ratio makes the pack eat the herd faster than it regrows, and then the pack starves too.",
+    "boundaryNote": "The 10% figure is an average; measured transfer efficiencies range about 5–20%. The game uses exactly 10% for fawns from forage and pups from prey biomass, with one deer counted as two wolves of body mass. The one-wolf-per-ten-deer threshold on screen is the game's rounded consequence of these numbers, not a field census rule.",
+    "source": "National Geographic Society, Energy Flow and the 10% Rule (Resource Library): only about 10% of the energy at one trophic level passes to the next: https://education.nationalgeographic.org/resource/energy-flow-and-10-percent-rule/ ; Lindeman, R.L. (1942) The trophic-dynamic aspect of ecology. Ecology 23(4):399–417."
+   },
+   {
+    "id": "K3",
+    "kind": "skill",
+    "misconception": "Feeding the deer through a hard winter is always kind and always helps the herd.",
+    "statement": "A habitat has a carrying capacity: the population it can feed without damage. A herd kept above it by extra food grazes the meadow down, which lowers the capacity for every later season. Cutting the herd back to what the meadow carries, and letting the meadow heal, raises it again.",
+    "boundaryNote": "Forage regrows logistically toward meadow health × 40, and grazing more than half the standing forage in a season damages the meadow. Winter hay is modelled as harmful when the herd is already near capacity (hay adds fawns next spring and the crowd tramples the feeding ground). Field evidence on supplementary winter feeding of deer is mixed (Putman & Staines 2004); the game picks one documented outcome, herd growth beyond what the range supports, and makes it consistent.",
+    "source": "OpenStax Biology 2e (2018), section 45.3 Environmental Limits to Population Growth, carrying capacity and logistic growth (populations that overshoot K then decline): https://openstax.org/books/biology-2e/pages/45-3-environmental-limits-to-population-growth"
+   }
+  ]
+ },
+ {
+  "id": "genetics",
+  "title": "What Will Bloom",
+  "goal": "From phenotype, pedigree and progeny records, choose the cross (or self) that maximises the odds of a customer's target flower, and prove a dominant seed line with a test cross before selling it.",
+  "rules": [
+   {
+    "id": "K1",
+    "kind": "skill",
+    "misconception": "Two tall parents can only make tall children, so the tall 'heirloom' plants are useless for a short flower and can be composted.",
+    "statement": "A recessive trait can be hidden in plants that do not show it. Two carriers (Tt x Tt, or a carrier selfed) give about one quarter recessive offspring; a carrier is the only way back to the trait when no plant shows it.",
+    "boundaryNote": "Height (T tall dominant, tt short) is a fictionalised snapdragon trait modelled on the cited pea-height experiment. Four seedlings per cross, so the 1/4 is felt as chance, not counted.",
+    "source": "OpenStax, Biology 2e (Clark, Douglas & Choi, 2018; rev. 2024), Ch. 12.2 Characteristics and Traits · https://openstax.org/books/biology-2e/pages/12-2-characteristics-and-traits; Griffiths, Doebley, Peichel & Wassarman, Introduction to Genetic Analysis, 12th ed. (Macmillan/W. H. Freeman, 2020) · https://www.macmillanlearning.com/college/us/product/Introduction-to-Genetic-Analysis/p/1319114784, Ch. 2 Single-Gene Inheritance (monohybrid cross, 3:1 ratio)"
+   },
+   {
+    "id": "K2",
+    "kind": "skill",
+    "misconception": "If a plant looks tall it will breed tall, so any tall plant of the right colour can be sold as a seed line.",
+    "statement": "A plant that shows a dominant trait may be pure (TT) or hybrid (Tt). A test cross to a homozygous recessive tester tells them apart: all-dominant offspring support TT, any recessive offspring proves Tt. Only a pure plant breeds true for seed.",
+    "boundaryNote": "The pot label calls a plant 'tested' after four all-tall test-cross seedlings (a Tt plant passes that by chance 1 time in 16). The seed merchant sows 12 seeds from the delivered plant; any short seedling loses the season.",
+    "source": "OpenStax, Biology 2e (Clark, Douglas & Choi, 2018; rev. 2024), Ch. 12.2 Characteristics and Traits · https://openstax.org/books/biology-2e/pages/12-2-characteristics-and-traits (test cross); Griffiths, Doebley, Peichel & Wassarman, Introduction to Genetic Analysis, 12th ed. (Macmillan/W. H. Freeman, 2020) · https://www.macmillanlearning.com/college/us/product/Introduction-to-Genetic-Analysis/p/1319114784, Ch. 2 Single-Gene Inheritance (test cross)"
+   },
+   {
+    "id": "K3",
+    "kind": "skill",
+    "misconception": "Two pink smooth plants with the same genes are interchangeable; which grandparents they came from does not matter.",
+    "statement": "Genes close together on one chromosome are inherited together unless crossing over separates them. A double heterozygote passes mostly its parental combinations (here 90%), so the parent whose wanted alleles sit on the same chromosome (cis or trans, from its pedigree) gives far more of the target.",
+    "boundaryNote": "Colour and petal form are placed 10 map units apart for play; in real snapdragons these traits are not known to be linked at this distance. The phase is printed on the twin plants' labels from their parents.",
+    "source": "OpenStax, Biology 2e (2018; rev. 2024), Ch. 12.3 Laws of Inheritance · https://openstax.org/books/biology-2e/pages/12-3-laws-of-inheritance (linked genes, recombination); Griffiths, Doebley, Peichel & Wassarman, Introduction to Genetic Analysis, 12th ed. (Macmillan/W. H. Freeman, 2020) · https://www.macmillanlearning.com/college/us/product/Introduction-to-Genetic-Analysis/p/1319114784, Ch. 4 Mapping Eukaryote Chromosomes by Recombination"
+   },
+   {
+    "id": "K4",
+    "kind": "fact",
+    "misconception": "Pink is a separate breed; mixing red and white pollen can't make it.",
+    "statement": "In snapdragons flower colour shows incomplete dominance: red (CC) x ivory/white (cc) gives all pink (Cc), and pink x pink gives red, pink and ivory in about 1:2:1.",
+    "boundaryNote": "Ivory stands in for the textbook white.",
+    "source": "OpenStax, Biology 2e (Clark, Douglas & Choi, 2018; rev. 2024), Ch. 12.2 Characteristics and Traits · https://openstax.org/books/biology-2e/pages/12-2-characteristics-and-traits (incomplete dominance, Antirrhinum majus); Griffiths, Doebley, Peichel & Wassarman, Introduction to Genetic Analysis, 12th ed. (Macmillan/W. H. Freeman, 2020) · https://www.macmillanlearning.com/college/us/product/Introduction-to-Genetic-Analysis/p/1319114784, Ch. 6 Gene Interaction (incomplete dominance)"
+   },
+   {
+    "id": "K5",
+    "kind": "fact",
+    "misconception": "Offspring are a blend of their parents' looks.",
+    "statement": "Each parent passes one of its two alleles for a gene to each offspring at random (segregation).",
+    "source": "OpenStax, Biology 2e (2018; rev. 2024), Ch. 12.3 Laws of Inheritance · https://openstax.org/books/biology-2e/pages/12-3-laws-of-inheritance (law of segregation); Griffiths, Doebley, Peichel & Wassarman, Introduction to Genetic Analysis, 12th ed. (Macmillan/W. H. Freeman, 2020) · https://www.macmillanlearning.com/college/us/product/Introduction-to-Genetic-Analysis/p/1319114784, Ch. 2 Single-Gene Inheritance"
+   },
+   {
+    "id": "K6",
+    "kind": "fact",
+    "misconception": "Traits that came in together stay together.",
+    "statement": "Genes on different chromosomes assort independently: height is inherited independently of colour and petal form.",
+    "boundaryNote": "Height is placed on its own chromosome for play.",
+    "source": "OpenStax, Biology 2e (2018; rev. 2024), Ch. 12.3 Laws of Inheritance · https://openstax.org/books/biology-2e/pages/12-3-laws-of-inheritance (law of independent assortment); Griffiths, Doebley, Peichel & Wassarman, Introduction to Genetic Analysis, 12th ed. (Macmillan/W. H. Freeman, 2020) · https://www.macmillanlearning.com/college/us/product/Introduction-to-Genetic-Analysis/p/1319114784, Ch. 3 Independent Assortment of Genes"
+   }
+  ]
+ },
+ {
+  "id": "glider",
+  "title": "Glide Home",
+  "goal": "Fly a sailplane cross-country home before sunset: find rising air from clouds, birds, ground features and the vario; climb in it at a bank and speed that does not stall; then glide between thermals at the speed that minimizes travel time for the expected climb rate (slow in lift, fast in sink) and judge the final glide.",
+  "rules": [
+   {
+    "id": "K1",
+    "kind": "skill",
+    "misconception": "Slow is safe: in a tight thermal turn you can slow down as much as in straight flight.",
+    "statement": "Banking raises the load factor (n = 1/cos bank) and the stall speed rises with its square root: at 45° the wing stalls about 19% faster, at 60° about 41% faster than in straight flight. A stall costs height while the pilot recovers.",
+    "boundaryNote": "Coordinated level turn; 1 g stall speed 65 km/h; stall recovery modelled as a fixed 60 m (30°) or 120 m (45°+) height loss and a roll to wings level.",
+    "source": "FAA Glider Flying Handbook, FAA-H-8083-13B (FAA, 2024), Ch. 3 Aerodynamics of Flight, 'Load Factor' (load and stall speed increase significantly as bank angles exceed 30°, Figs 3-16, 3-17); Ch. 5 Glider Performance ('The stall speed increases with the square root of any load on the glider'). https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/glider_handbook"
+   },
+   {
+    "id": "K2",
+    "kind": "skill",
+    "misconception": "In sinking air, slow down to stretch the glide and stay up longer.",
+    "statement": "Between thermals, fly faster in sinking air and slower in rising air: the speed that minimizes travel time for the expected climb rate for the expected climb rate minimises time spent in sink and gives the highest average cross-country speed.",
+    "boundaryNote": "Quadratic polar sink(V) = 1.583e-4·(V−78)² + 0.62 m/s; expected climb rate fixed at 1 m/s; speeds in 20 km/h steps from 60 to 180 km/h; wind is along-course only.",
+    "source": "FAA Glider Flying Handbook, FAA-H-8083-13B (FAA, 2024), Ch. 11 Cross-Country Soaring, speed-to-fly and MacCready ring (\"Being slower in sink increases time descending and slows forward progress\", Fig. 11-15; MacCready ring set to the expected climb 'optimizes the time distribution between climbing and gliding'); Ch. 5 Glider Performance, 'Best speed to fly in sinking air' (Fig. 5-13). https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/glider_handbook"
+   },
+   {
+    "id": "K3",
+    "kind": "skill",
+    "misconception": "Any time you are losing height, start circling to climb.",
+    "statement": "Circle only where the air is rising (shown by a developing or mature cumulus, circling birds or another glider, and the vario's climb), and leave when the climb weakens or near cloud base; circling in sinking air only loses height faster because turning increases sink.",
+    "boundaryNote": "Thermals are vertical columns with a parabolic core and a sinking ring, a 9–16 minute life cycle, drift with the wind and weaken near the ground and cloud base; auto-centring moves the circle toward stronger lift at up to 5 m/s.",
+    "source": "FAA Glider Flying Handbook, FAA-H-8083-13B (FAA, 2024), Ch. 10 Soaring Techniques: locating thermals (developing vs dissipating Cu, Fig. 10-1; 'Circling birds may also indicate thermal activity'), centering (Figs 10-8 to 10-11) and bank angle ('The glider's sink rate increases as the bank angle increases'); Ch. 11, leaving a thermal when the climb falls to about 75% of the best. https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/glider_handbook"
+   },
+   {
+    "id": "K4",
+    "kind": "fact",
+    "misconception": "If home looks close, you can always glide there.",
+    "statement": "A glider's reach is its height times its glide ratio over the ground; a headwind shortens it and a tailwind stretches it. A glide computer compares that reach with the distance and terrain to home and shows the arrival height.",
+    "boundaryNote": "Effective L/D at 100 km/h through average air; 20% safety factor and 100 m terrain clearance sampled every 500 m.",
+    "source": "FAA Glider Flying Handbook, FAA-H-8083-13B (FAA, 2024), Ch. 11 Cross-Country Soaring, glide calculation with headwind and tailwind (Fig. 11-5) and glide calculators / flight computers. https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/glider_handbook"
+   },
+   {
+    "id": "K5",
+    "kind": "fact",
+    "misconception": "No clouds means no lift.",
+    "statement": "Thermals rise from ground that heats faster than its surroundings (towns, dry or harvested fields, sun-facing slopes); cumulus mark them while the air is moist enough, and blue thermals rise with no cloud at all.",
+    "boundaryNote": "Three source kinds (village, field, slope) with a strength factor; a share of thermals is blue (cloudless), larger on later days and in the middle of the course.",
+    "source": "FAA Glider Flying Handbook, FAA-H-8083-13B (FAA, 2024), Ch. 10 Soaring Techniques, 'Lack of Cu does not necessarily mean lack of thermals … blue thermals' and ground markers ('A town surrounded by green fields results in a rise in temperature', Fig. 10-3 sun-facing hillside). https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/glider_handbook"
+   }
+  ]
+ },
+ {
+  "id": "hanzi",
+  "title": "Piece by Piece",
+  "goal": "Given a word's meaning and its sound, build the character: choose the meaning component by what the word is about, the sound component by how it sounds, and recognise meaning compounds with no sound part.",
+  "rules": [
+   {
+    "id": "K1",
+    "kind": "skill",
+    "misconception": "The left part is decoration; any radical works as long as the sound is right (so 日+青 or 氵+青 both give 'qing' for 'clear tea').",
+    "statement": "In a phono-semantic character (形声字) the meaning component (形旁, often the radical) marks the field of meaning: 氵 water words, 忄 feelings, 讠 speech, 扌 hand actions, 饣 food, 衤 clothing, 纟 silk and thread, 艹 plants, 日 sun and time, 目 eyes.",
+    "boundaryNote": "The field is a category hint, not a definition; some characters drifted (e.g. 精 'polished rice' → 'essence'). The game only asks for the sense where the field still fits.",
+    "source": "《说文解字》(許慎, c. 100 CE) entries 清『从水青聲』, 情『从心青聲』, 請『从言青聲』, 精『从米青聲』, 飽『从食包聲』, 袍『从衣包聲』, 紡『从糸方聲』, 芳『从艸方聲』 (text via ctext.org, https://ctext.org/dictionary.pl?if=en&char=清 etc.); component decompositions via CHISE IDS (https://chise.nijl.ac.jp/ids-find) and the component source (https://github.com/cjkvi/the component source)."
+   },
+   {
+    "id": "K2",
+    "kind": "skill",
+    "misconception": "Any part on the sound rack will do, or the part must sound exactly like the word.",
+    "statement": "The sound component (声旁) tells how the character sounds, approximately: usually the same rhyme, often a different tone or initial (青 qīng → 晴 qíng, 睛 jīng; 包 bāo → 跑 pǎo; 工 gōng → 红 hóng, 扛 káng).",
+    "boundaryNote": "Sound changes since Old Chinese make some families irregular (工 → 扛 káng rhymes with 方 fāng, not 工). The game's racks include such cases; the dictionary table, not a rhyme rule, decides.",
+    "source": "《说文解字》『从X Y聲』 analyses for 清 情 請 精 炮 飽 袍 紡 芳 紅 苞 扛 妨 (ctext.org); pinyin per 通用规范汉字表 readings cross-checked with Unicode CLDR/ICU Han-Latin transliteration on macOS."
+   },
+   {
+    "id": "K3",
+    "kind": "skill",
+    "misconception": "Every character has a sound part, so pick whatever part sounds closest to the word.",
+    "statement": "Some characters are meaning compounds (会意字): two meaning parts combine and neither gives the sound — 休 rest = 人 person leaning on 木 tree, 林 woods = two trees, 炎 blaze = fire on fire, 男 man = 田 field + 力 strength, 明 bright = 日 + 月.",
+    "boundaryNote": "說文 gives 休『从人依木』, 林『从二木』, 炎『从重火』, 男『从田从力』; it files 明 under 朙 (月 + 囧 window), so 日+月 is the modern form. 尖 (small over big) has no 說文 entry; its 会意 reading is the conventional modern analysis (待验证 against a printed source).",
+    "source": "《说文解字》 休 (木部), 林 (林部), 炎 (炎部), 男 (男部), 朙 (朙部) via ctext.org; decompositions via the component source."
+   },
+   {
+    "id": "K4",
+    "kind": "fact",
+    "misconception": "Chinese characters are all pictures of things.",
+    "statement": "The 六书: 象形 (pictographs: 日 月 木 火 目 田 人 女), 指事 (indicatives: 上 下 本), 会意 (meaning compounds), 形声 (meaning + sound), 转注 and 假借 (usage categories). Most characters in use are 形声.",
+    "boundaryNote": "Only 象形 (the parts themselves), 会意 and 形声 are mechanics. 指事, 转注 and 假借 are not modelled. The 'most characters are 形声' claim is stated without a figure.",
+    "source": "許慎《说文解字·叙》 (the 六书 definitions), via ctext.org https://ctext.org/shuo-wen-jie-zi"
+   },
+   {
+    "id": "K5",
+    "kind": "fact",
+    "misconception": "Any plausible-looking combination is a real character.",
+    "statement": "Whether two parts make a standard character is decided by the cited 2013 standard character list ( 8105 characters: 3500 level-1, 3000 level-2, 1605 level-3). The game's table lists, for every pair on its racks, each standard character built from exactly those two parts.",
+    "boundaryNote": "Checked for the 78 rack pairs (6×2 morning, 8×4 noon, 2×2 dusk, 6×5 evening; the dusk pairs are a subset of the evening rack). Characters outside the table (e.g. 怉) count as 'no standard character'. 杰 counts as 木+火 because 灬 is the bottom form of 火. 果 is listed under 日+木 following the component source (⿻日木).",
+    "source": "通用规范汉字表 (2013) as transcribed on zh.wikisource https://zh.wikisource.org/wiki/通用规范汉字表; CHISE IDS https://chise.nijl.ac.jp/ids-find; the component source https://github.com/cjkvi/the component source"
+   }
+  ]
+ },
+ {
+  "id": "harmony",
+  "title": "Street Band",
+  "goal": "Harmonise a sung melody bar by bar in a major key so that every chord fits the note, functions flow tonic → predominant → dominant → tonic, the outer voices stay independent, tendency tones resolve, and each phrase ends with the cadence it needs — before the downbeat.",
+  "rules": [
+   {
+    "id": "K1",
+    "kind": "skill",
+    "misconception": "Any chord from the key sounds fine under any note of the key.",
+    "statement": "The melody note on the downbeat must be a member of the chord played under it (chord tone); otherwise it clashes.",
+    "boundaryNote": "Only the downbeat note is judged; embellishing (non-chord) tones on weak beats are not modelled.",
+    "source": "Gotham, M. et al., Open Music Theory 2nd ed., §4.4 \"Embellishing Tones\" (chord tones vs. embellishing tones). https://human.libretexts.org/Bookshelves/Music/Music_Theory/Open_Music_Theory_2e_(Gotham_et_al.)/04%3A_Diatonic_Harmony_Tonicization_and_Modulation/4.04%3A_Embellishing_Tones"
+   },
+   {
+    "id": "K2",
+    "kind": "skill",
+    "misconception": "Chords from the same key can follow each other in any order — V then IV sounds just as good as IV then V.",
+    "statement": "Chords follow harmonic function: tonic (I, vi, iii) may go anywhere; predominants (IV, ii) go to dominants (V, V7, vii°6), with IV–I (plagal) the only predominant-to-tonic move and ii coming after IV, never before; dominants go to tonic (V–I, V–vi). A dominant moving back to a predominant is a retrogression. Each phrase starts on tonic.",
+    "boundaryNote": "Common-practice major-key norms. Sequences, secondary dominants and pop exceptions (e.g. V–IV in blues/rock) are out of scope.",
+    "source": "Hutchinson, R. (2023). Music Theory for the 21st-Century Classroom, §9.4 \"Harmonic Function\". University of Puget Sound. https://musictheory.pugetsound.edu/mt21c/HarmonicFunction.html; Open Music Theory 2e §4.3 \"Strengthening Endings with Strong Predominants\" (\"ii always comes after IV, never before IV\") https://human.libretexts.org/Bookshelves/Music/Music_Theory/Open_Music_Theory_2e_(Gotham_et_al.)/04%3A_Diatonic_Harmony_Tonicization_and_Modulation/4.03%3A_Strengthening_Endings_with_Strong_Predominants; §4.7 phrase model Tb–PD–D–Te https://human.libretexts.org/Bookshelves/Music/Music_Theory/Open_Music_Theory_2e_(Gotham_et_al.)/04%3A_Diatonic_Harmony_Tonicization_and_Modulation/4.07%3A_Performing_Harmonic_Analysis_Using_the_Phrase_Model"
+   },
+   {
+    "id": "K3",
+    "kind": "skill",
+    "misconception": "Landing on the I chord is enough to end a song, however you get there.",
+    "statement": "A phrase that must close ends with a perfect authentic cadence: V (or V7) in root position resolving to I in root position, with do in the melody.",
+    "boundaryNote": "Inverted V or I gives an imperfect authentic cadence, and IV–I is plagal motion; neither counts as the closing cadence here.",
+    "source": "Gotham, M. et al. (2021). Open Music Theory, 2nd ed., §4.1 \"Introduction to Harmony, Cadences, and Phrase Endings\" (J. Peterson). VIVA Pressbooks, CC BY-SA 4.0. https://viva.pressbooks.pub/openmusictheory/chapter/intro-to-harmony/ (mirror: https://human.libretexts.org/Bookshelves/Music/Music_Theory/Open_Music_Theory_2e_(Gotham_et_al.)/04%3A_Diatonic_Harmony_Tonicization_and_Modulation/4.01%3A_Introduction_to_Harmony_Cadences_and_Phrase_Endings) — \"An authentic cadence occurs when the harmonic progression V–I … marks the end of a phrase\"; PAC needs both chords in root position and do in the soprano."
+   },
+   {
+    "id": "K4",
+    "kind": "skill",
+    "misconception": "Every phrase has to end on the tonic chord (or V7 is just a stronger V anywhere).",
+    "statement": "An antecedent phrase can pause on a half cadence: it ends on the V triad, leaving the question open for the next phrase.",
+    "boundaryNote": "V7 at a half cadence is treated as a fault because the source calls it much less common (the 19th-century HC); minor-key Phrygian HCs are out of scope.",
+    "source": "Gotham, M. et al. (2021). Open Music Theory, 2nd ed., §4.1 \"Introduction to Harmony, Cadences, and Phrase Endings\" (J. Peterson). VIVA Pressbooks, CC BY-SA 4.0. https://viva.pressbooks.pub/openmusictheory/chapter/intro-to-harmony/ (mirror: https://human.libretexts.org/Bookshelves/Music/Music_Theory/Open_Music_Theory_2e_(Gotham_et_al.)/04%3A_Diatonic_Harmony_Tonicization_and_Modulation/4.01%3A_Introduction_to_Harmony_Cadences_and_Phrase_Endings) — \"A half cadence (HC) occurs when a phrase ends on V\"; §4.2 \"Strengthening Endings with V7\": V7 is much less common in a HC. https://human.libretexts.org/Bookshelves/Music/Music_Theory/Open_Music_Theory_2e_(Gotham_et_al.)/04%3A_Diatonic_Harmony_Tonicization_and_Modulation/4.02%3A_Strengthening_Endings_with_V7"
+   },
+   {
+    "id": "K5",
+    "kind": "skill",
+    "misconception": "If each chord is right on its own, how the bass moves against the tune does not matter.",
+    "statement": "The melody (soprano) and bass must not move in parallel perfect fifths or octaves (same perfect interval, both voices moving the same way).",
+    "boundaryNote": "Only the two outer voices are checked; the bass takes the nearest register of the chosen chord's bass note (root, or the third for 6-chords). Contrary and hidden fifths/octaves are not judged.",
+    "source": "Hutchinson, R., Music Theory for the 21st-Century Classroom, §26.3 \"Objectionable Parallels\" (\"avoid having any two voices move in parallel fifths or parallel octaves\"). https://musictheory.pugetsound.edu/mt21c/ObjectionableParallels.html"
+   },
+   {
+    "id": "K6",
+    "kind": "skill",
+    "misconception": "Once a V7 or V6 has been played, the next chord can be anything.",
+    "statement": "Tendency tones resolve: the seventh of V7 (fa) falls by step, so V7 goes to I, I6 or vi; the leading tone in the bass of V6 rises to do, so V6 goes to I (or stays dominant).",
+    "boundaryNote": "Exceptions such as I–V4/3–I6 with a rising seventh are out of scope (no V4/3 in the vocabulary).",
+    "source": "Hutchinson, R., Music Theory for the 21st-Century Classroom, \"Voice Leading Seventh Chords\" (\"resolve the 7th of the chord down by step\"). https://musictheory.pugetsound.edu/mt21c/VoiceLeadingSeventhChordsIntro.html; Iowa State Comprehensive Musicianship §10.1 (leading tone in the bass resolves to tonic unless it moves to another dominant chord). https://iastate.pressbooks.pub/comprehensivemusicianship/chapter/10-1-chord-voicing-and-voice-leading-general-principles-tutorial/"
+   },
+   {
+    "id": "K7",
+    "kind": "skill",
+    "misconception": "vi after V at the end is simply a wrong chord (or, conversely, it is a proper ending).",
+    "statement": "Deceptive motion V(7)–vi at a phrase ending avoids the cadence, so the phrase continues and must reach an authentic cadence later.",
+    "boundaryNote": "The game extends the phrase by three bars (predominant, dominant, tonic); one extension per phrase.",
+    "source": "Gotham, M. et al., Open Music Theory 2e §4.11: deceptive motion V(7)–vi \"avoids a cadence rather than creating one\". https://human.libretexts.org/Bookshelves/Music/Music_Theory/Open_Music_Theory_2e_(Gotham_et_al.)/04%3A_Diatonic_Harmony_Tonicization_and_Modulation/4.11%3A_La_(Scale_Degree_6)_in_the_Bass_at_Beginnings_Middles_and_Endings; Hutchinson, R. (2023). Music Theory for the 21st-Century Classroom, §9.4 \"Harmonic Function\". University of Puget Sound. https://musictheory.pugetsound.edu/mt21c/HarmonicFunction.html (\"V goes to vi in the deceptive cadence\")"
+   }
+  ]
+ },
+ {
+  "id": "monetary",
+  "title": "Twelve Months at the Bank",
+  "goal": "Set the policy rate and the forward guidance from the inflation forecast (a Taylor-type rule), look through short energy spikes while expectations hold, and act ahead of the policy lag, so inflation lands near 2% without a recession or a loss of trust.",
+  "rules": [
+   {
+    "id": "K1",
+    "kind": "skill",
+    "misconception": "Inflation is high, so any hike is enough; or the economy is fine, so leaving the rate where it is is always safe.",
+    "statement": "Set the policy rate near the neutral real rate plus inflation, plus half the inflation gap from the 2% target and half the output gap: raise it more than one-for-one when inflation rises, and cut when the economy runs below potential.",
+    "boundaryNote": "One meeting stands for one month and a year of twelve meetings is compressed. The rule is applied to a two-meeting-ahead forecast of core inflation and the output gap (a forecast-based variant, not Taylor's backward four-quarter average), with r* = 2% and rates moved in 0.25-point steps between 0% and 12%. The economy is a three-equation teaching model (IS curve, expectations-augmented Phillips curve, adaptive-anchored expectations) with made-up coefficients; it is not calibrated to any country.",
+    "source": "John B. Taylor (1993), \"Discretion versus policy rules in practice\", Carnegie-Rochester Conference Series on Public Policy 39: 195-214, eq. (1) r = p + .5y + .5(p - 2) + 2 on p. 202 (scan opened 2026-12-02) · https://web.stanford.edu/~johntayl/Onlinepaperscombinedbyyear/1993/Discretion_versus_Policy_Rules_in_Practice.pdf ; Board of Governors of the Federal Reserve System, \"Policy Rules and How Policymakers Use Them\" (Taylor (1993) rule with 0.5 coefficients on the inflation gap and the output gap, opened 2026-12-02) · https://www.federalreserve.gov/monetarypolicy/policy-rules-and-how-policymakers-use-them.htm"
+   },
+   {
+    "id": "K2",
+    "kind": "skill",
+    "misconception": "Respond to the latest headline number: hike harder while inflation is still high even though tightening already in the pipeline will bring it down.",
+    "statement": "Monetary policy works with long and variable lags, so steer by where inflation is heading, not by this month's print: keep hiking after the forecast has turned and you overshoot into a slump; wait for the print to fall before easing and you are late.",
+    "boundaryNote": "Real lags run to a year or more and vary; here a rate change reaches demand after two to three monthly meetings (the average of the real rates three and four meetings back), always the same length, and is shown as balloons drifting from the bank to the factories.",
+    "source": "European Central Bank, \"Transmission mechanism of monetary policy\": \"The transmission mechanism is characterised by long, variable and uncertain time lags\" (opened 2026-12-02) · https://www.ecb.europa.eu/mopo/intro/transmission/html/index.en.html"
+   },
+   {
+    "id": "K3",
+    "kind": "skill",
+    "misconception": "Headline inflation jumped on oil, so hike hard right now.",
+    "statement": "A short, one-off energy-price spike can be looked through while inflation expectations stay anchored: core inflation, not the headline jump, guides the rate; it is the large or persistent shock that calls for action.",
+    "boundaryNote": "The oil shock is a two-month jump in the energy component that halves every month and also dents demand slightly; whether it is 'anchored' is a simple test (expectations within 0.8 point of 2% and trust at least 50). Real look-through judgements also weigh wage bargaining and second-round effects that the model folds into one expectations equation.",
+    "source": "Christine Lagarde, \"Navigating energy shocks: risks and policy responses\", keynote at The ECB and Its Watchers, 25 March 2026: \"Small, one-off and short-lived supply shocks can be looked through\" and \"large, sustained deviations call for forceful monetary policy action\" (opened 2026-12-02) · https://ecb.europa.eu/press/key/date/2026/html/ecb.sp260325~ac2916a211.en.html ; ECB, \"Transmission mechanism of monetary policy\": \"A central bank with a high degree of credibility firmly anchors expectations of price stability\" · https://www.ecb.europa.eu/mopo/intro/transmission/html/index.en.html"
+   },
+   {
+    "id": "K4",
+    "kind": "skill",
+    "misconception": "Unemployment could always be lower, so a cut during a boom is a free gift to workers.",
+    "statement": "There is no lasting trade-off between inflation and unemployment: cutting rates to buy jobs when the economy is already at or above potential only raises inflation and then inflation expectations, which later costs more jobs to undo.",
+    "boundaryNote": "Unemployment is read off the output gap with a fixed Okun coefficient (0.5) around a natural rate of 4.5%; the Phillips curve is linear. Real natural rates are unobserved and move.",
+    "source": "Milton Friedman (1968), \"The Role of Monetary Policy\", American Economic Review 58(1): 1-17 (natural rate of unemployment; bibliographic reference, page not opened in this session); Board of Governors of the Federal Reserve System, \"Monetary Policy: What Are Its Goals? How Does It Work?\": \"the maximum level of employment is largely determined by nonmonetary factors\" (opened 2026-12-02) · https://www.federalreserve.gov/monetarypolicy/monetary-policy-what-are-its-goals-how-does-it-work.htm"
+   },
+   {
+    "id": "K5",
+    "kind": "skill",
+    "misconception": "Talk is cheap: promise whatever calms the room today and decide next month.",
+    "statement": "Forward guidance moves expectations only while it is credible: say what the outlook calls for, and then do what you said; a broken promise costs trust, and with less trust expectations drift with every price shock.",
+    "boundaryNote": "Guidance is one of three press-conference lines (tighten, steady, ease) or no comment. Trust is a single 0-100 score: a broken promise costs 15, a kept one earns 4. Trust sets how strongly expectations are pulled back to 2% each month.",
+    "source": "European Central Bank, \"What is forward guidance?\" (guidance is \"providing information about its future monetary policy intentions\" and must stay \"consistent with the Governing Council's assessment\" of the outlook; opened 2026-12-02) · https://www.ecb.europa.eu/ecb-and-you/explainers/tell-me/html/what-is-forward_guidance.en.html ; ECB, \"Transmission mechanism of monetary policy\" on credibility anchoring expectations · https://www.ecb.europa.eu/mopo/intro/transmission/html/index.en.html"
+   }
+  ]
+ },
+ {
+  "id": "objection",
+  "title": "Objection!",
+  "goal": "Decide whether to let each question stand, then choose a timely, specific ground when the presented facts warrant an objection.",
+  "rules": [
+   {
+    "id": "K1",
+    "kind": "skill",
+    "misconception": "Treat leading phrasing the same on direct and cross.",
+    "statement": "In the Receipt, a question that suggests the answer is ordinarily objectionable when counsel questions its own witness on direct, and ordinarily permitted on cross-examination.",
+    "boundaryNote": "The docket uses friendly direct and opposing cross. It does not model hostile witnesses or leading necessary to develop direct testimony.",
+    "sourceId": "federal-rules-of-evidence",
+    "section": "611(c)"
+   },
+   {
+    "id": "K2",
+    "kind": "skill",
+    "misconception": "Let a second-hand statement prove what happened because a witness repeats it in court.",
+    "statement": "Object when an out-of-court statement is offered for its truth and the scripted facts provide no basis to admit it.",
+    "boundaryNote": "The Receipt models selected clear examples. Hearsay exceptions and statements offered for other purposes are separate questions.",
+    "sourceId": "federal-rules-of-evidence",
+    "section": "801(c), 802"
+   },
+   {
+    "id": "K3",
+    "kind": "skill",
+    "misconception": "Let an unrelated question stand merely because the witness knows the answer.",
+    "statement": "A question about an unrelated topic can be challenged if its answer makes no consequential fact more or less probable.",
+    "boundaryNote": "The Receipt scripts unrelated tangents. Counsel does not litigate relevance in close cases.",
+    "sourceId": "federal-rules-of-evidence",
+    "section": "401–402"
+   },
+   {
+    "id": "K4",
+    "kind": "skill",
+    "misconception": "Allow a manager to infer another person’s motive or conduct through job title alone.",
+    "statement": "Challenge a fact witness asked to guess about a matter outside that witness’s personal knowledge.",
+    "boundaryNote": "The manager may describe the cash count and what he saw on the monitor. The issue is guessing about events he did not perceive. Expert opinion is a separate rule.",
+    "sourceId": "federal-rules-of-evidence",
+    "section": "602"
+   },
+   {
+    "id": "K5",
+    "kind": "skill",
+    "misconception": "Treat every mention of a prior act as admissible or every mention as barred.",
+    "statement": "Object to prior acts used only to infer propensity. Let a noticed prior act offered for an independent purpose stand when the docket stipulates the other foundations.",
+    "boundaryNote": "The case stipulates notice and the other admissibility conditions for its non-propensity examples.",
+    "sourceId": "federal-rules-of-evidence",
+    "section": "404(b)(1)–(3)"
+   },
+   {
+    "id": "K6",
+    "kind": "skill",
+    "misconception": "Treat a calm later account and a contemporaneous statement under stress alike.",
+    "statement": "A statement about a startling event can be admitted if the declarant made it while still under stress from that event.",
+    "boundaryNote": "Docket facts explicitly describe stress and the relation to the event. The court imposes no universal time cutoff.",
+    "sourceId": "federal-rules-of-evidence",
+    "section": "803(2)"
+   },
+   {
+    "id": "K7",
+    "kind": "skill",
+    "misconception": "Admit a late reconstruction because it has the museum’s letterhead, or reject a properly established log as hearsay.",
+    "statement": "A routine record needs a knowledgeable and timely source, regular creation and retention, competent foundation, and adequate trustworthiness.",
+    "boundaryNote": "The case scripts fact patterns with the foundation given or with a concrete missing requirement.",
+    "sourceId": "federal-rules-of-evidence",
+    "section": "803(6)(A)–(E)"
+   },
+   {
+    "id": "K8",
+    "kind": "skill",
+    "misconception": "Assume a qualified log cures the embedded statement, or reject a statement even though both layers qualify.",
+    "statement": "Each hearsay layer must have an admissibility basis. A qualified museum log does not on its own establish the admissibility of each quoted statement.",
+    "boundaryNote": "The case supplies the decisive facts about both layers and stipulates other grounds.",
+    "sourceId": "federal-rules-of-evidence",
+    "section": "805"
+   },
+   {
+    "id": "K9",
+    "kind": "skill",
+    "misconception": "Treat credentials as enough to support any opinion, or object to an opinion within a properly established scope.",
+    "statement": "An expert opinion needs relevant qualifications, helpfulness, sufficient facts or data, and a reliable method reliably applied to the offered material.",
+    "boundaryNote": "The docket establishes a qualified analyst for a limited imaging task and supplies specific scope, data and method defects.",
+    "sourceId": "federal-rules-of-evidence",
+    "section": "702(a)–(d)"
+   },
+   {
+    "id": "K10",
+    "kind": "skill",
+    "misconception": "Treat a filename as authentication, or challenge a recording supported by a knowledgeable witness or system.",
+    "statement": "A proponent needs sufficient evidence that the exhibit is what they claim it is. Witness knowledge or a reliable system can establish that link.",
+    "boundaryNote": "The unlinked anonymous crop and the authenticated version are scripted. The stipulated full recording enters after the court sustains the objection in this case.",
+    "sourceId": "federal-rules-of-evidence",
+    "section": "901(a), (b)(1), (9)"
+   }
+  ]
+ },
+ {
+  "id": "orbit",
+  "title": "Space Courier",
+  "goal": "Plan two-body orbital transfers: two-burn transfers sized by vis-viva, departures timed to the phase window, catching up by dropping lower, the low point kept above the air, all on a rocket-equation fuel budget.",
+  "rules": [
+   {
+    "id": "K1",
+    "kind": "skill",
+    "misconception": "Burn as hard as you can toward the target: more speed always gets you there sooner.",
+    "statement": "A burn changes the far side of the orbit: speeding up at one point raises the opposite point, slowing down lowers it. A two-burn tangent transfer between two circular orbits is one burn to stretch the orbit until its far point touches the target orbit, then a second burn there to round it off; the size of each burn follows from vis-viva.",
+    "boundaryNote": "Coplanar circular orbits, impulsive burns along the velocity vector only, burns allowed only on a circular orbit or at the low/high point, burn sizes 200/50/10 m/s.",
+    "source": "NASA Science, Basics of Space Flight, Chapter 4: Trajectories (Hohmann transfer orbits, launch windows). https://science.nasa.gov/learn/basics-of-space-flight/chapter4-1/"
+   },
+   {
+    "id": "K2",
+    "kind": "skill",
+    "misconception": "Point at the station and go now.",
+    "statement": "Leave only when the phase window is open: the target must lead you by the angle it will cover while you coast half an ellipse (lead = 180° − target motion during the transfer time). Leaving early or late means arriving where the station is not.",
+    "boundaryNote": "The window counts as open within ±0.9×capture radius of the ideal lead angle; the transfer time is half the transfer ellipse period.",
+    "source": "NASA Science, Basics of Space Flight, Chapter 4: Trajectories (Hohmann transfer orbits, launch windows). https://science.nasa.gov/learn/basics-of-space-flight/chapter4-1/"
+   },
+   {
+    "id": "K3",
+    "kind": "skill",
+    "misconception": "To catch something ahead, speed up.",
+    "statement": "To catch a station ahead of you on your own orbit, slow down: the lower orbit has a shorter period, so you gain on it, then speed up again to rejoin. Speeding up raises you and makes you fall further behind.",
+    "boundaryNote": "Single-lap phasing on the same circular ring.",
+    "source": "NASA Science, Orbits and Kepler's Laws. https://science.nasa.gov/resource/orbits-and-keplers-laws/"
+   },
+   {
+    "id": "K7",
+    "kind": "skill",
+    "misconception": "Slowing down just makes you go slower where you are.",
+    "statement": "Keep the low point of the orbit above the atmosphere (about 120 km). Slowing down lowers the far side of the orbit; if it dips into the air the tug burns up when it gets there.",
+    "boundaryNote": "A periapsis below 6498 km radius (≈120 km altitude, the entry interface) ends the run when the tug reaches it; no drag above it.",
+    "source": "ESA, Types of orbits. https://www.esa.int/Enabling_Support/Space_Transportation/Types_of_orbits"
+   },
+   {
+    "id": "K4",
+    "kind": "fact",
+    "misconception": "Orbits need engines running to stay up.",
+    "statement": "Vis-viva: v² = μ(2/r − 1/a). Speed at any point of an orbit is fixed by the distance r and the orbit size a; μ for Earth is 398600.4418 km³/s².",
+    "boundaryNote": "Two-body point-mass gravity.",
+    "source": "NASA NSSDCA, Earth Fact Sheet (GM = 0.39860e6 km^3/s^2, equatorial radius 6378.137 km). https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html"
+   },
+   {
+    "id": "K5",
+    "kind": "fact",
+    "misconception": "Everything in orbit goes round at the same speed.",
+    "statement": "Two-body orbital motion: the tug moves fastest at its low point and slowest at its high point, and a smaller orbit has a shorter period (T² ∝ a³).",
+    "boundaryNote": "Point-mass two-body motion.",
+    "source": "NASA Science, Orbits and Kepler's Laws. https://science.nasa.gov/resource/orbits-and-keplers-laws/"
+   },
+   {
+    "id": "K6",
+    "kind": "fact",
+    "misconception": "Each burn costs the same fuel whatever you carry.",
+    "statement": "Rocket equation: a speed change Δv costs propellant m·(1 − e^(−Δv/ve)); heavier cargo costs more fuel for the same burn.",
+    "boundaryNote": "Isp 320 s (ve ≈ 3.14 km/s), tug dry mass 1800 kg.",
+    "source": "NASA Glenn Research Center, Ideal Rocket Equation. https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/ideal-rocket-equation/"
+   }
+  ]
+ },
+ {
+  "id": "pharma",
+  "title": "Auntie Chen's Pills",
+  "goal": "Choose dose size and timing so each patient's drug level stays inside the therapeutic window, accounting for drug still on board, loading doses for slow drugs and slower elimination with weak kidneys.",
+  "rules": [
+   {
+    "id": "K1",
+    "kind": "skill",
+    "misconception": "Each dose is independent: if a regular dose was right an hour ago, the same dose is right now.",
+    "statement": "Drug already in the blood adds to the next dose: with first-order elimination the level after a dose is the remaining level plus dose ÷ volume of distribution, so a dose given before the level has fallen pushes the peak higher (accumulation).",
+    "boundaryNote": "One-compartment model with instantaneous IV bolus absorption and first-order elimination (k = ln2 ÷ t½), evaluated once per hour. Distribution phases, oral absorption, protein binding and inter-patient variability beyond weight and creatinine clearance are omitted. Drug names, windows and vial sizes are invented game values.",
+    "source": "Hallare J, Gerriets V. Elimination Half-Life of Drugs. StatPearls, 2025 (PMID 32119385, NBK554498): first-order elimination removes a constant fraction per unit time and 50% per half-life. Holford NHG, ch. 3 'Pharmacokinetics & Pharmacodynamics: Rational Dosing & the Time Course of Drug Action', in Katzung BG, Basic & Clinical Pharmacology (accumulation and the accumulation factor)."
+   },
+   {
+    "id": "K2",
+    "kind": "skill",
+    "misconception": "Start every patient on the regular maintenance dose and let it build up; a big first dose is dangerous.",
+    "statement": "A drug with a long half-life takes about four to five half-lives to reach steady state on maintenance doses alone; a loading dose (target concentration × volume of distribution) reaches the target at once.",
+    "boundaryNote": "Loading dose = target level × Vd × weight with bioavailability 1 (IV). The 20 h half-life drug would need roughly four days of maintenance dosing to accumulate; the game compresses the cost of that delay into hearts lost each hour an acute patient stays under the window. Values are game tuning.",
+    "source": "Miniaci A, Gupta V. Loading Dose. StatPearls, 2023 (PMID 32491350, NBK557418): loading doses reach the therapeutic concentration quickly, are larger than maintenance doses and are usually given once. Wadhwa RR, Cascella M. Steady State Concentration. StatPearls, 2023 (PMID 31985925, NBK553132)."
+   },
+   {
+    "id": "K3",
+    "kind": "skill",
+    "misconception": "Follow the standard order: give the regular dose every label interval, whatever the kidneys are doing.",
+    "statement": "When creatinine clearance is low, a renally cleared drug is eliminated more slowly (k scales with (1 − fe) + fe × CrCl ÷ normal CrCl), so the dosing interval must be extended or the dose reduced to avoid accumulation.",
+    "boundaryNote": "Dettli's linear relation between elimination rate and creatinine clearance with normal CrCl taken as 100 mL/min; fe is an invented game value per drug (Renomycin fe = 0.9). Creatinine clearance is shown directly instead of being estimated from serum creatinine (Cockcroft–Gault). No dialysis, no nonrenal compensation.",
+    "source": "Dettli L. Drug dosage in renal disease. Clin Pharmacokinet 1976;1(2):126-134 (PMID 797495). Shahbaz H, Rout P, Gupta M. Creatinine Clearance. StatPearls, 2024 (PMID 31334948, NBK544228). FDA Guidance for Industry, Pharmacokinetics in Patients with Impaired Renal Function — Study Design, Data Analysis, and Impact on Dosing (March 2024)."
+   },
+   {
+    "id": "K4",
+    "kind": "fact",
+    "misconception": "A drug leaves the body at a fixed amount per hour.",
+    "statement": "One elimination half-life removes 50% of the drug present; after about four to five half-lives a drug is considered essentially eliminated, or, on repeated dosing, essentially at steady state.",
+    "boundaryNote": "Shown as each card's 'halves every N h' and as the jar draining; the game does not ask the player to compute steady state.",
+    "source": "Hallare J, Gerriets V. Elimination Half-Life of Drugs. StatPearls, 2025 (PMID 32119385, NBK554498)."
+   },
+   {
+    "id": "K5",
+    "kind": "fact",
+    "misconception": "A bigger dose given less often is the same as small doses given often.",
+    "statement": "A narrow therapeutic window with a short half-life needs smaller, more frequent doses; a dose that is large relative to the window overshoots before it is cleared.",
+    "boundaryNote": "The interval that keeps a drug inside a window is about t½ × log2(ceiling ÷ floor). Airaphylline's window (10–16, ratio 1.6) and 4 h half-life are invented values that make that interval under three hours.",
+    "source": "Holford NHG, ch. 3 in Katzung BG, Basic & Clinical Pharmacology (dosing interval, peak–trough fluctuation and the target concentration strategy)."
+   }
+  ]
+ },
+ {
+  "id": "reaction",
+  "title": "Not One Atom",
+  "goal": "Fill an order by balancing the recipe, pouring reagents in the mole ratio so the limiting reagent covers the target, and planning for the still's percent yield.",
+  "rules": [
+   {
+    "id": "K1",
+    "kind": "skill",
+    "misconception": "The right ingredients are enough: fire the recipe as written (all coefficients 1) and the atoms will sort themselves out.",
+    "statement": "A chemical equation is balanced only when every element has the same number of atoms on the reactant and product sides; you balance it by changing coefficients, never the formulas.",
+    "source": "OpenStax, Chemistry 2e (2019), §4.1 Writing and Balancing Chemical Equations — 'equal numbers of atoms for each element … on the reactant and product sides', consistent with the law of conservation of matter; coefficients, not subscripts, are changed. https://openstax.org/books/chemistry-2e/pages/4-1-writing-and-balancing-chemical-equations"
+   },
+   {
+    "id": "K2",
+    "kind": "skill",
+    "misconception": "More of everything makes more product: keep pouring whichever jar is handy.",
+    "statement": "Balanced coefficients are mole ratios. The reagent that runs out first (smallest moles ÷ coefficient) is the limiting reagent and fixes how much product forms; any extra of the other reagents stays unreacted.",
+    "boundaryNote": "Amounts are whole 1-mol scoops and every reaction runs to the limit of the limiting reagent before the still's percent yield is applied; unreacted excess is discarded rather than recovered.",
+    "source": "OpenStax, Chemistry 2e (2019), §4.3 Reaction Stoichiometry ('The coefficients in the balanced equation are used to derive stoichiometric factors') and §4.4 Reaction Yields (limiting and excess reactants). https://openstax.org/books/chemistry-2e/pages/4-3-reaction-stoichiometry ; https://openstax.org/books/chemistry-2e/pages/4-4-reaction-yields"
+   },
+   {
+    "id": "K3",
+    "kind": "skill",
+    "misconception": "The theoretical yield is what you will actually get.",
+    "statement": "Percent yield = actual yield ÷ theoretical yield × 100%. To deliver a target amount from a process with yield Y, plan a theoretical yield of target ÷ (Y/100).",
+    "boundaryNote": "Each still states one fixed percent yield (50–100%) as a game value; real yields vary with conditions and are measured, not fixed by the vessel.",
+    "source": "OpenStax, Chemistry 2e (2019), §4.4 Reaction Yields — theoretical yield, actual yield, and percent yield = (actual yield / theoretical yield) × 100%. https://openstax.org/books/chemistry-2e/pages/4-4-reaction-yields"
+   },
+   {
+    "id": "K4",
+    "kind": "fact",
+    "misconception": "Mass can appear or vanish in a reaction.",
+    "statement": "In a balanced equation the total mass of reactants equals the total mass of products (Σ coefficient × molar mass on each side), so the brass balance sits level exactly when the recipe is balanced.",
+    "boundaryNote": "Molar masses use conventional atomic weights from the cited table rounded to 3–5 significant figures; the beam angle is a display of the mass difference, not a measured weight.",
+    "source": "OpenStax, Chemistry 2e §4.1 (law of conservation of matter); IUPAC CIAAW, Standard Atomic Weights 2024 (Atomic Weights 2021 report). https://www.ciaaw.org/atomic-weights.htm"
+   }
+  ]
+ },
+ {
+  "id": "sorter",
+  "title": "Big-O Warehouse",
+  "goal": "Pick the sorting or search move that suits each truck's data: nearly sorted, reversed, shuffled, small-keyed or growing, so that the comparisons spent stay under a fixed charge budget.",
+  "rules": [
+   {
+    "id": "K1",
+    "kind": "skill",
+    "misconception": "An n log n sort is always the better choice, whatever the data looks like.",
+    "statement": "Insertion sort is adaptive: it makes about n + d comparisons, where d is the number of out-of-order pairs (inversions). On a nearly sorted truck it beats every Θ(n lg n) sort, and even beats the ⌈lg n!⌉ worst-case floor.",
+    "boundaryNote": "Crate weights are the keys and one weighing is one key comparison. Swaps, moves and pivot picks are free; only comparisons cost charge. Comparison counts come from running the real algorithm on the real crates, so they are exact for this implementation, not asymptotic estimates. Natural merge (find runs, then merge) and bubble sort with an early exit are the other adaptive cards.",
+    "source": "Cormen, Leiserson, Rivest, Stein. Introduction to Algorithms, 3rd ed. (MIT Press, 2009), §2.1–2.2 (insertion sort, best case Θ(n) on sorted input) and Problem 2-4 (running time Θ(n + d) with d inversions). Knuth. The Art of Computer Programming, Vol. 3: Sorting and Searching, 2nd ed. (Addison-Wesley, 1998), §5.2.1 (straight insertion, comparisons = inversions + n − 1 minus left-end exits) §5.2.2 Algorithm B (bubble sort, stops after a pass with no exchange) and §5.2.4 Algorithm N (natural two-way merge)."
+   },
+   {
+    "id": "K2",
+    "kind": "skill",
+    "misconception": "Quicksort is the fastest sort, so it is always safe to play.",
+    "statement": "Quicksort that always uses the last item as its pivot splits badly when the data is already sorted, reversed or all equal: it makes n(n−1)/2 comparisons. A random pivot keeps the expected cost O(n lg n) for any order.",
+    "boundaryNote": "Crate weights are the keys and one weighing is one key comparison. Swaps, moves and pivot picks are free; only comparisons cost charge. Comparison counts come from running the real algorithm on the real crates, so they are exact for this implementation, not asymptotic estimates. The plain quicksort card uses Lomuto partition with the last crate as pivot (the cited algorithms textbook 7.1). The random-pivot card's preview shows an average over 12 fixed pivot streams; the real play draws pivots from the run's seeded generator.",
+    "source": "Cormen, Leiserson, Rivest, Stein. Introduction to Algorithms, 3rd ed. (MIT Press, 2009), §7.1 (PARTITION with the last element as pivot), §7.2 (worst case Θ(n²) when the input is already sorted), Exercises 7.2-2 (all keys equal) and 7.2-3 (decreasing order), §7.3 (randomized quicksort, expected O(n lg n))."
+   },
+   {
+    "id": "K3",
+    "kind": "skill",
+    "misconception": "With only a few dozen crates any sort will do.",
+    "statement": "On a big shuffled truck the quadratic sorts (selection, bubble, insertion) cost far more than merge sort: selection sort always makes n(n−1)/2 comparisons, merge sort at most n⌈lg n⌉. The gap grows with n.",
+    "boundaryNote": "Crate weights are the keys and one weighing is one key comparison. Swaps, moves and pivot picks are free; only comparisons cost charge. Comparison counts come from running the real algorithm on the real crates, so they are exact for this implementation, not asymptotic estimates. Heapsort is Θ(n lg n) but makes about 2n lg n comparisons with this sift-down, so at these truck sizes it can lose to merge sort; the game reports the true counts.",
+    "source": "Cormen, Leiserson, Rivest, Stein. Introduction to Algorithms, 3rd ed. (MIT Press, 2009), §2.2 (insertion sort worst case Θ(n²)), Exercise 2.2-2 (selection sort), Problem 2-2 (bubble sort), §2.3 (merge sort; each level of the recursion merges at most n items, Θ(n lg n)), ch. 6 (heapsort)."
+   },
+   {
+    "id": "K4",
+    "kind": "skill",
+    "misconception": "Counting sort is free, so it works on any truck.",
+    "statement": "Counting sort never compares two keys: it drops each crate into the bin for its weight, so it costs no comparisons. It only works when every key is a small integer with a bin ready for it.",
+    "boundaryNote": "Crate weights are the keys and one weighing is one key comparison. Swaps, moves and pivot picks are free; only comparisons cost charge. Comparison counts come from running the real algorithm on the real crates, so they are exact for this implementation, not asymptotic estimates. Bins are the key range k (1..bins). A crate heavier than the last bin spills the whole truck: nothing is sorted and every crate is picked up and set back on the belt for two charges each (a game penalty; in real code the out-of-range key would index past the count array).",
+    "source": "Cormen, Leiserson, Rivest, Stein. Introduction to Algorithms, 3rd ed. (MIT Press, 2009), §8.2 (counting sort, Θ(n + k) with keys in 0..k, no comparisons) and §8.1 (the comparison lower bound does not apply to it)."
+   },
+   {
+    "id": "K5",
+    "kind": "skill",
+    "misconception": "Walking along the shelf from the near end is just as good as halving.",
+    "statement": "To place one late crate on an already sorted shelf, binary search needs at most ⌊lg m⌋ + 1 weighings for m crates; walking from one end can take up to m.",
+    "boundaryNote": "Late crates are inserted one at a time into the sorted shelf; only the search's comparisons cost charge, the shift of crates is free. Walking from either end stops at the first crate past the newcomer's place.",
+    "source": "Knuth. The Art of Computer Programming, Vol. 3: Sorting and Searching, 2nd ed. (Addison-Wesley, 1998), §6.2.1 Algorithm B (binary search, at most ⌊lg N⌋ + 1 comparisons) and §5.2.1 (binary insertion). Cormen, Leiserson, Rivest, Stein. Introduction to Algorithms, 3rd ed. (MIT Press, 2009), Exercise 2.3-5 (binary search Θ(lg n))."
+   },
+   {
+    "id": "K6",
+    "kind": "fact",
+    "statement": "No comparison sort can promise fewer than ⌈lg n!⌉ comparisons for every order of n items (the decision-tree lower bound). The truck pays exactly that floor, times a small bonus, in charge.",
+    "source": "Cormen, Leiserson, Rivest, Stein. Introduction to Algorithms, 3rd ed. (MIT Press, 2009), §8.1 Theorem 8.1 (any comparison sort needs Ω(n lg n) comparisons in the worst case; a decision tree for n items has n! leaves and height at least lg(n!))."
+   },
+   {
+    "id": "K7",
+    "kind": "fact",
+    "statement": "Merge sort does not sort in place: merging needs extra room proportional to n.",
+    "boundaryNote": "Extra room is modelled as floor slots, one per crate; natural merge uses the same rule. Real merge sort needs n extra array cells. A merge card played without enough slots spills like counting sort: nothing sorted, two charges per crate.",
+    "source": "Cormen, Leiserson, Rivest, Stein. Introduction to Algorithms, 3rd ed. (MIT Press, 2009), §2.3.1 (MERGE copies into arrays L and R) and the Part II introduction (merge sort's MERGE does not operate in place)."
+   }
+  ]
+ },
+ {
+  "id": "traffic",
+  "title": "Green Wave",
+  "goal": "Time a coordinated arterial: a common cycle near the delay-minimizing cycle, green split by flow ratio, and downstream offsets equal to the travel time, so no queue overruns its block.",
+  "rules": [
+   {
+    "id": "K1",
+    "kind": "skill",
+    "misconception": "A longer cycle always moves more cars and makes everyone better off (or: the shortest cycle always means the shortest wait).",
+    "statement": "The delay-minimising common cycle is C = (1.5L + 5) / (1 − Y), where L is lost time per cycle and Y is the sum of critical flow ratios (volume ÷ saturation flow) at the critical junction. Cycles far shorter waste a larger share of each cycle on lost time and overflow; cycles far longer add waiting and lengthen queues until they exceed block storage.",
+    "boundaryNote": "Two-phase junctions, L = 2 × 4 s, Y from the larger of the time-of-day plan and the last 10-minute count; the game clamps cycles to 40–150 s in 10 s steps. Cross-street blocks are 95–100 m (12–13 queued cars per lane), so at the cross-street rushes block storage, not the formula, caps the usable cycle.",
+    "source": "FHWA Traffic Signal Timing Manual (2008) §6.6.2 Cycle Length Selection, Equation 6-1 (Webster); §3.3.3 Lost Time (HCM default 4 s per phase). https://ops.fhwa.dot.gov/publications/fhwahop08024/chapter6.htm"
+   },
+   {
+    "id": "K2",
+    "kind": "skill",
+    "misconception": "Split the green equally between the two streets, or give it to whichever side has the longest queue right now.",
+    "statement": "Green time is split so the critical movements reach equal volume-to-capacity ratios, i.e. effective green in proportion to each phase's critical flow ratio y = v/s. Capacity of a movement is c = s × g / C; when v/c exceeds 1 over the period, unserved vehicles accumulate every cycle.",
+    "boundaryNote": "Saturation flow 1800 veh/h/lane (STM's planning approximation), Main Street two lanes each way, cross streets one lane; splits move in 5% steps.",
+    "source": "FHWA Traffic Signal Timing Manual (2008) §6.6.3 Split Distribution (equal critical v/c); §3.3.2 Saturation Flow Rate; §3.3.4 Capacity, Equation 3-2 c = s(g/C); §3.3.5 Volume-to-Capacity Ratio. https://ops.fhwa.dot.gov/publications/fhwahop08024/chapter3.htm"
+   },
+   {
+    "id": "K3",
+    "kind": "skill",
+    "misconception": "Turning every light green at the same moment (simultaneous offsets) gives the smoothest flow.",
+    "statement": "On a coordinated street the offset of a downstream signal (start of its coordinated green relative to the upstream one) should match the platoon travel time between the two (distance ÷ progression speed), so platoons arrive on green.",
+    "boundaryNote": "Progression is modelled for the inbound (eastbound) morning platoon only, at 50 km/h; the share arriving on green sets the delay progression factor PF = (1 − P)/(1 − g/C) and the in-cycle queue that must fit in the block.",
+    "source": "FHWA Traffic Signal Timing Manual (2008) §6.3.4 Offsets; §6.4.1 time-space diagrams; §6.4.3 Bandwidth; §6.6.2 manual alternating-offset example (travel time to the next signal). https://ops.fhwa.dot.gov/publications/fhwahop08024/chapter6.htm"
+   },
+   {
+    "id": "K4",
+    "kind": "fact",
+    "misconception": "A queue only costs the drivers in it; it never affects the junction behind.",
+    "statement": "A queue needs about 25 ft (7.6 m) of street per vehicle; when the queue on an approach is longer than its block it spills back into the junction behind it. Signal performance is graded by control delay per vehicle (LOS A ≤ 10 s … D ≤ 55 s, E ≤ 80 s, F > 80 s).",
+    "boundaryNote": "Block storage = block length ÷ 7.6 m per lane. A spillback at the end of one period is a warning; a second consecutive one locks the town. The run is won at 9:00 with LOS D or better.",
+    "source": "FHWA Traffic Signal Timing Manual (2008) §3.4.3 (25 ft per queued vehicle); §3.4.1 Table 3-3 LOS thresholds by control delay; §6.2.1 spillback between closely spaced intersections. https://ops.fhwa.dot.gov/publications/fhwahop08024/chapter3.htm"
+   }
+  ]
+ },
+ {
+  "id": "triage",
+  "title": "Who's Next",
+  "goal": "Assign the ESI v5 acuity level from lifesaving need, high-risk signs, resource types and adult danger-zone vital signs, under time pressure.",
+  "rules": [
+   {
+    "id": "K1",
+    "kind": "skill",
+    "misconception": "A collapsed patient still has to wait for vitals and a resource count, or a band of 2 is close enough.",
+    "statement": "A patient who needs an immediate lifesaving intervention (unresponsive, not breathing adequately, airway closing, shock) is ESI level 1, whatever else is true; do not delay them for a full set of vital signs.",
+    "boundaryNote": "Five authored level-1 cases (overdose, anaphylaxis, low blood sugar, bleeding in shock, severe asthma) show their need through visible signs and the note; the player does not perform the interventions. Taking vitals on a level-1 patient costs a 5-minute tick in the game, standing in for the delay the handbook warns about.",
+    "source": "Emergency Nurses Association, Emergency Severity Index Handbook, 5th ed. (ESI v5, 2023), Ch. 2 decision point A and Figure 2-2 (PDF p. 11-12); lifesaving intervention examples (PDF p. 15) · https://d1w2w5dpazlk1u.cloudfront.net/ENA/pdf/729e51c2-2e61-4a39-ba83-441d729c71d1.pdf#page=12"
+   },
+   {
+    "id": "K2",
+    "kind": "skill",
+    "misconception": "Calm patients with only a few tests (stroke signs, chest pain, suicidal thoughts) can wait like any level 3 or 4 patient.",
+    "statement": "If no lifesaving intervention is needed, a high-risk situation, new confusion, or severe pain or distress from a systemic cause is ESI level 2, even when the patient looks calm or needs few tests.",
+    "boundaryNote": "Nine authored level-2 cases carry the high-risk fact in their note (e.g. face droop, fever on chemotherapy). Real decision point B relies on clinical judgement across many more presentations.",
+    "source": "Emergency Nurses Association, Emergency Severity Index Handbook, 5th ed. (ESI v5, 2023), Ch. 3 decision point B: high-risk examples incl. chest pain suspicious for ACS, stroke signs, possible ectopic pregnancy, chemotherapy with fever, active suicidal ideation; severe pain from renal colic or sickle cell crisis is level 2 (PDF p. 17-18) · https://d1w2w5dpazlk1u.cloudfront.net/ENA/pdf/729e51c2-2e61-4a39-ba83-441d729c71d1.pdf#page=18"
+   },
+   {
+    "id": "K3",
+    "kind": "skill",
+    "misconception": "Pain of 7 or more out of 10 always means band 2.",
+    "statement": "A high pain score alone does not make a patient ESI level 2: pain from a sprain, back strain or toothache can wait, and the level comes from the resource count.",
+    "boundaryNote": "Four authored trap cases (ankle, wrist, back, tooth) report pain 7-10 with no systemic cause; their true level is 4 or 5.",
+    "source": "Emergency Nurses Association, Emergency Severity Index Handbook, 5th ed. (ESI v5, 2023), Ch. 3: a patient with orthopedic pain rated 10/10 and no neurovascular compromise can wait to be seen; treat the pain at triage (PDF p. 18) · https://d1w2w5dpazlk1u.cloudfront.net/ENA/pdf/729e51c2-2e61-4a39-ba83-441d729c71d1.pdf#page=18"
+   },
+   {
+    "id": "K4",
+    "kind": "skill",
+    "misconception": "Every item on the order list counts: three blood tests are three resources and a splint or a pill is a resource.",
+    "statement": "For stable patients, count the different TYPES of resources the visit will need (labs, imaging, scans, IV fluids, IV/IM/nebulised medicine, specialist consult, simple procedure): none is level 5, one is level 4, two or more is level 3. Several labs count once; history and exam, point-of-care tests, pills, tetanus shots, splints, crutches, slings and simple dressings do not count.",
+    "boundaryNote": "Each case lists its likely orders; the game maps each order to one Table 5-1 type or to \"not a resource\". Real ED order sets vary by institution, which the handbook acknowledges.",
+    "source": "Emergency Nurses Association, Emergency Severity Index Handbook, 5th ed. (ESI v5, 2023), Ch. 5 decision point C and Table 5-1 Predicted ESI Resources; labs count as one resource (PDF p. 25-26); algorithm text \"count the number of different types of resources, not the individual tests\" (PDF p. 12) · https://d1w2w5dpazlk1u.cloudfront.net/ENA/pdf/729e51c2-2e61-4a39-ba83-441d729c71d1.pdf#page=26"
+   },
+   {
+    "id": "K5",
+    "kind": "skill",
+    "misconception": "Once the resource count says level 3, the vital signs do not matter.",
+    "statement": "An adult who needs two or more resource types and has a high-risk vital sign (heart rate over 100, breathing rate over 20, or oxygen saturation under 92%) should be considered for ESI level 2; in this game that patient is up-triaged to 2.",
+    "boundaryNote": "Decision point D is a nurse judgement (\"consider\"); the game always up-triages when a limit is crossed. Adults only; paediatric limits and temperature rules are left out.",
+    "source": "Emergency Nurses Association, Emergency Severity Index Handbook, 5th ed. (ESI v5, 2023), Ch. 6 decision point D, adult danger-zone vital signs HR > 100, RR > 20, SpO2 < 92% (PDF p. 29; Figure 2-2 PDF p. 12) · https://d1w2w5dpazlk1u.cloudfront.net/ENA/pdf/729e51c2-2e61-4a39-ba83-441d729c71d1.pdf#page=29"
+   }
+  ]
+ },
+ {
+  "id": "weather",
+  "title": "Tomorrow's Sky",
+  "goal": "Publish a correct next-day sky and temperature forecast from today's observable signs, and beat a persistence/folk-lore forecaster over a season.",
+  "rules": [
+   {
+    "id": "K1",
+    "kind": "skill",
+    "misconception": "A bright evening with only thin high cloud means fair weather tomorrow.",
+    "statement": "A warm front announces itself from the top down: cirrus first, then a cirrostratus veil that often makes a 22° halo, then thickening altostratus and nimbostratus with steady rain, while the barometer falls. Cirrus alone at dusk is the first warning (cloud tomorrow); once the halo veil or a still-thin altostratus deck is up under a falling barometer, rain is due tomorrow.",
+    "boundaryNote": "Timing is compressed to about one day and the ladder always ends in rain; real warm fronts can stall, decay or pass north of the station.",
+    "source": "NOAA National Weather Service, Louisville KY office, \"Cloud Classification\", https://www.weather.gov/lmk/cloud_classification (reviewed 2026-12-02); UCAR Center for Science Education, \"Weather Fronts\", https://scied.ucar.edu/webweather/weather-fronts (reviewed 2026-12-02); WMO International Cloud Atlas (WMO-No. 407), \"Cirrostratus (Cs) — definition\", https://cloudatlas.wmo.int/en/definition-cirrostratus-cs.html (reviewed 2026-12-02)"
+   },
+   {
+    "id": "K2",
+    "kind": "skill",
+    "misconception": "Forecast whatever word the barometer needle points at.",
+    "statement": "The barometer's tendency, not the word printed under the needle, carries the forecast: a fall of 3 hPa or more since morning means wet weather is coming even if the needle still points at FAIR; a rise of 3 hPa or more means clearing even under RAIN or CHANGE.",
+    "boundaryNote": "Uses a 12 h tendency threshold of 3 hPa; dial words follow the common aneroid layout. Real tendency thresholds vary by season and latitude.",
+    "source": "NOAA JetStream, \"Air Pressure\", https://www.noaa.gov/jetstream/atmosphere/air-pressure (reviewed 2026-12-02)"
+   },
+   {
+    "id": "K3",
+    "kind": "skill",
+    "misconception": "Use the weather of whichever neighbouring town you hear from, including the one downwind (Eastfield).",
+    "statement": "In the mid-latitude westerlies weather systems usually travel from west to east, so the upwind town's weather today is a good guide to ours tomorrow; the downwind town's weather is what already passed.",
+    "boundaryNote": "Towns are 600 km apart and systems move about 25 km/h with a ±4 h lag; real steering flow can stall or back.",
+    "source": "Met Office, \"Weather fronts\", https://weather.metoffice.gov.uk/learn-about/weather/atmosphere/weather-fronts (reviewed 2026-12-02)"
+   },
+   {
+    "id": "K4",
+    "kind": "skill",
+    "misconception": "A stormy day means another wet day tomorrow.",
+    "statement": "After a cold front passes (thunder, gusty wind swinging to west or north-west, pressure turning from falling to rising) the rain stops, the sky clears and it turns cooler.",
+    "boundaryNote": "Wind shift to W/NW is the Northern Hemisphere case; post-frontal showers are omitted.",
+    "source": "UCAR Center for Science Education, \"Weather Fronts\", https://scied.ucar.edu/webweather/weather-fronts (reviewed 2026-12-02)"
+   },
+   {
+    "id": "K5",
+    "kind": "skill",
+    "misconception": "Any cumulus cloud means rain is on the way.",
+    "statement": "Small, flat cumulus (humilis) that form in the afternoon under a steady barometer are fair-weather cumulus: tomorrow stays fair.",
+    "boundaryNote": "The game treats steady pressure (|12 h tendency| < 2 hPa) plus humilis cover ≤ 4 oktas as fair.",
+    "source": "NOAA National Weather Service, Louisville KY office, \"Cloud Classification\", https://www.weather.gov/lmk/cloud_classification (reviewed 2026-12-02); WMO International Cloud Atlas (WMO-No. 407), \"Explanatory remarks and special clouds — Cumulus\", https://cloudatlas.wmo.int/en/explanatory-remarks-and-special-clouds-cumulus.html (reviewed 2026-12-02)"
+   },
+   {
+    "id": "K6",
+    "kind": "skill",
+    "misconception": "A hot, sunny day with steady pressure stays fair tomorrow.",
+    "statement": "Cumulus that tower into congestus by afternoon and cumulonimbus by evening in warm, humid air mean deep convection: thunderstorms are likely next, even with no front on the barometer.",
+    "boundaryNote": "Storm day follows a towering evening one day later; real air-mass storms often fire the same afternoon.",
+    "source": "NOAA National Weather Service, Louisville KY office, \"Cloud Classification\", https://www.weather.gov/lmk/cloud_classification (reviewed 2026-12-02)"
+   },
+   {
+    "id": "K7",
+    "kind": "skill",
+    "misconception": "A clear evening means a clear, sunny morning.",
+    "statement": "A clear, calm, humid evening lets the ground radiate its heat away overnight: radiation fog forms by morning.",
+    "boundaryNote": "The game requires ≤ 2 oktas, calm wind, humidity ≥ 90 % and pressure ≥ 1015 hPa; fog is judged as the day's category when it lasts through the morning.",
+    "source": "Met Office, \"What is fog?\", https://weather.metoffice.gov.uk/learn-about/weather/types-of-weather/fog (reviewed 2026-12-02)"
+   }
+  ]
+ }
+]

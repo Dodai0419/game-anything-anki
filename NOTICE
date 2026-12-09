@@ -1,0 +1,12 @@
+game-anything-anki includes code and data from these projects.
+
+kerrickstaley/genanki (https://github.com/kerrickstaley/genanki), MIT License
+  Copyright (c) 2017 Kerrick Staley.
+  write_apkg(), model_req(), guid_for() and the cloze card rule in game_anything_anki.py are ported
+  from genanki 0.13.1; anki_schema.sql and anki_col.sql are genanki's APKG_SCHEMA and APKG_COL text.
+
+HKUDS/Game-Anything (https://github.com/HKUDS/Game-Anything), MIT License
+  Copyright (c) 2026 Game-Anything contributors
+  data/games.json is a snapshot (commit a53cb0a, 2026-12-08) of games/*/design/knowledge.json
+  (rule id, kind, statement or objective, misconception, boundaryNote and source fields), each
+  game's ga.json id and title and game/i18n/en.json title. The rule texts cite their own sources.

@@ -1,0 +1,1 @@
+{"name": "game-anything-anki", "owner": {"name": "Dodai0419"}, "plugins": [{"name": "game-anything-anki", "source": "./", "description": "Turn the 90 rules taught by 16 Game-Anything games into Anki flashcards, with a zero-dependency .apkg writer."}]}
